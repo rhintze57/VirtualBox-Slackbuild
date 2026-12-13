@@ -1,5 +1,5 @@
---- vboxdrv.sh_stock_7.2.22	2026-12-13 07:24:48.144013015 -0500
-+++ vboxdrv.sh_stock_changes	2026-12-13 07:56:36.130874169 -0500
+--- vboxdrv.sh.orig 2026-12-13 07:24:48.144013015 -0500
++++ vboxdrv.sh 2026-12-13 07:56:36.130874169 -0500
 @@ -85,12 +85,14 @@
      # Applies to Debian packages only (but shouldn't hurt elsewhere)
      exit 0

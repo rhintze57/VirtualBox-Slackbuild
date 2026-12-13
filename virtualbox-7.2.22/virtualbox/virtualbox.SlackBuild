@@ -129,29 +129,12 @@ sed -i 's/curl_proxytype/long int/g' src/VBox/Runtime/generic/http-curl.cpp
 # Use virtualbox-kernel.SlackBuild for this.
 patch -d src/VBox/Installer/linux -i $CWD/vboxdrv.sh-setup.diff
 
-patch -p0 -i $CWD/VBoxAboutDlg.cpp.diff
-# /tmp/SBo/VirtualBox-7.2.22/src/VBox/Frontends/VirtualBox/src/VBoxAboutDlg.cpp
+#patch -p0 -i $CWD/VBoxAboutDlg.cpp.diff
 
 # patch to fix gcc13 and dxvk-native-1.92a
 #patch -p1 -i $CWD/virtualbox-gcc13_cstdint.patch
 
-# patch libxml-2.12
-##patch -p1 -i $CWD/libxml-2.12_h.patch
-##patch -p1 -i $CWD/libxml-2.12_cpp.patch
-
-# Fix wrong path to rdesktop-vrdp-keymaps
-#patch -p1 -i $CWD/006-rdesktop-vrdp-keymap-path.patch
-
-# Fix "Unable to locate imported symbol 'memset'" error.
-#patch -i $CWD/virtualbox-VBoxR0.diff
-
-# add QFile
-#grep -rl "QFile" src/VBox/Frontends/VirtualBox/src/ | while read -r f; do
-#  if [[ "$f" == *.cpp ]] && ! grep -q "#include <QFile>" "$f"; then
-#    sed -i '1i #include <QFile>' "$f"
-#  fi
-#done
-
+# Fix for Qt6
 for hdr in QFile QFileInfo QDir QUrl; do
   grep -rl "\b${hdr}\b" src/VBox/Frontends/VirtualBox/src/ | while read -r f; do
     if [[ "$f" == *.cpp ]] && ! grep -q "#include <${hdr}>" "$f"; then

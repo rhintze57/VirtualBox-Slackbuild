@@ -27,7 +27,7 @@ cd $(dirname $0) ; CWD=$(pwd)
 
 PRGNAM=virtualbox
 SRCNAM=VirtualBox
-VERSION=${VERSION:-7.2.20}
+VERSION=${VERSION:-7.2.22}
 BUILD=${BUILD:-1}
 TAG=${TAG:-_rah}
 PKGTYPE=${PKGTYPE:-tgz}
@@ -129,6 +129,9 @@ sed -i 's/curl_proxytype/long int/g' src/VBox/Runtime/generic/http-curl.cpp
 # Use virtualbox-kernel.SlackBuild for this.
 patch -d src/VBox/Installer/linux -i $CWD/vboxdrv.sh-setup.diff
 
+patch -p0 -i $CWD/VBoxAboutDlg.cpp.diff
+# /tmp/SBo/VirtualBox-7.2.22/src/VBox/Frontends/VirtualBox/src/VBoxAboutDlg.cpp
+
 # patch to fix gcc13 and dxvk-native-1.92a
 #patch -p1 -i $CWD/virtualbox-gcc13_cstdint.patch
 
@@ -142,17 +145,33 @@ patch -d src/VBox/Installer/linux -i $CWD/vboxdrv.sh-setup.diff
 # Fix "Unable to locate imported symbol 'memset'" error.
 #patch -i $CWD/virtualbox-VBoxR0.diff
 
-# make this file a link  due to some issue with python path
-#     ${TMP}/${SRCNAM}-${VERSION}
-mkdir -p ${TMP}/${SRCNAM}-${VERSION}/out/linux.amd64/release/bin/sdk/installer
-ln -s ${TMP}/${SRCNAM}-${VERSION}/out/linux.amd64/release/bin/sdk/installer/python/vboxapisetup.py ${TMP}/${SRCNAM}-${VERSION}/out/linux.amd64/release/bin/sdk/installer/vboxapisetup.py
-ln -s ${TMP}/${SRCNAM}-${VERSION}/out/linux.amd64/release/bin/sdk/installer/python/vboxapi ${TMP}/${SRCNAM}-${VERSION}/out/linux.amd64/release/bin/sdk/installer/vboxapi
+# add QFile
+#grep -rl "QFile" src/VBox/Frontends/VirtualBox/src/ | while read -r f; do
+#  if [[ "$f" == *.cpp ]] && ! grep -q "#include <QFile>" "$f"; then
+#    sed -i '1i #include <QFile>' "$f"
+#  fi
+#done
+
+for hdr in QFile QFileInfo QDir QUrl; do
+  grep -rl "\b${hdr}\b" src/VBox/Frontends/VirtualBox/src/ | while read -r f; do
+    if [[ "$f" == *.cpp ]] && ! grep -q "#include <${hdr}>" "$f"; then
+      sed -i "1i #include <${hdr}>" "$f"
+    fi
+  done
+done
+
+# make this file a link due to some issue with python path
+mkdir -p ${TMP}/${SRCNAM}-${VERSION}/out/linux.${BUILDDIR}/release/bin/sdk/installer
+ln -s ${TMP}/${SRCNAM}-${VERSION}/out/linux.${BUILDDIR}/release/bin/sdk/installer/python/vboxapisetup.py ${TMP}/${SRCNAM}-${VERSION}/out/linux.${BUILDDIR}/release/bin/sdk/installer/vboxapisetup.py
+ln -s ${TMP}/${SRCNAM}-${VERSION}/out/linux.${BUILDDIR}/release/bin/sdk/installer/python/vboxapi ${TMP}/${SRCNAM}-${VERSION}/out/linux.${BUILDDIR}/release/bin/sdk/installer/vboxapi
 
 # Skip python2 detection and cheat about python-3.10 support
 ##sed -i 's|python2.7 python2.6 |python3.10 |' ./configure
 
-# Use our CFLAGS
-sed -i "s|CXX_FLAGS=\"\"|CXX_FLAGS=\"$SLKCFLAGS -std=c++11\"|" ./configure
+## Use our CFLAGS
+##sed -i "s|CXX_FLAGS=\"\"|CXX_FLAGS=\"$SLKCFLAGS -std=c++11\"|" ./configure
+# Use our CFLAGS (do NOT force -std=c++11 on VirtualBox 7.2)
+sed -i "s|CXX_FLAGS=\"\"|CXX_FLAGS=\"$SLKCFLAGS\"|" ./configure
 
 ./configure \
   --disable-kmods \
@@ -168,7 +187,11 @@ sed -i "s|CXX_FLAGS=\"\"|CXX_FLAGS=\"$SLKCFLAGS -std=c++11\"|" ./configure
 
 cp $CWD/LocalConfig.kmk .
 sed -i "s|LIBDIR|lib$LIBDIRSUFFIX|" ./LocalConfig.kmk
-sed -i "s|CXXFLAGS|$SLKCFLAGS -std=c++11|" ./LocalConfig.kmk
+sed -i "s|CXXFLAGS|$SLKCFLAGS|" ./LocalConfig.kmk
+
+# cp $CWD/LocalConfig.kmk .
+# sed -i "s|LIBDIR|lib$LIBDIRSUFFIX|" ./LocalConfig.kmk
+# sed -i "s|CXXFLAGS|$SLKCFLAGS -std=c++11|" ./LocalConfig.kmk
 
 kmk -j ${JOBS} LOCALCFG=./LocalConfig.kmk
 

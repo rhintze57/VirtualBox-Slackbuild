@@ -1,0 +1,16 @@
+PRGNAM="virtualbox"
+VERSION="7.2.22"
+HOMEPAGE="https://www.virtualbox.org"
+DOWNLOAD="UNSUPPORTED"
+MD5SUM=""
+DOWNLOAD_x86_64="http://download.virtualbox.org/virtualbox/7.2.22/VirtualBox-7.2.22.tar.bz2 \
+          http://download.virtualbox.org/virtualbox/7.2.22/VBoxGuestAdditions_7.2.22.iso \
+          http://download.virtualbox.org/virtualbox/7.2.22/UserManual.pdf \
+          http://download.virtualbox.org/virtualbox/7.2.22/SDKRef.pdf"
+MD5SUM_x86_64="0739dcb7ee766e2e6deeb1db875796b8 \
+               fdf2fe68632819ec1eb46a86db739bd9 \
+               be5db0336db22049611da9816ed6b026 \
+               2ea5098ce2a6bf9b85346ebb70b5ec13"
+REQUIRES="acpica virtualbox-kernel"
+MAINTAINER="Heinz Wiesinger"
+EMAIL="pprkut@slackbuilds.org"

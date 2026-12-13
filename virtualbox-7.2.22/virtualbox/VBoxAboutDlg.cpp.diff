@@ -1,0 +1,7 @@
+--- src/VBox/Frontends/VirtualBox/src/VBoxAboutDlg.cpp.orig  2026-12-12 22:49:52.692902083 -0500
++++ src/VBox/Frontends/VirtualBox/src/VBoxAboutDlg.cpp	2026-12-12 22:50:56.660259432 -0500
+@@ -1,3 +1,4 @@
++#include <QFile>
+ /* $Id: VBoxAboutDlg.cpp $ */
+ /** @file
+  * VBox Qt GUI - VBoxAboutDlg class implementation.
